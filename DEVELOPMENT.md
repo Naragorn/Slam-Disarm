@@ -125,3 +125,41 @@ tools/deploy.sh                                # Linux: both installs, md5 check
 The csproj finds the game at `C:\Steam\steamapps\common\Blade & Sorcery` on Windows and `~/.local/share/Steam/steamapps/common/Blade & Sorcery` on Linux.
 
 Log: `Player.log` of the game; all lines start with `[SlamDisarm]`.
+
+## State-change audit (2026-11-28)
+
+Audit against the rule set "State changes without glitches or side effects": every visible switch the mod makes happens exactly as specified, never a frame in the wrong state; an explicit state machine instead of scattered flags; prepare, then show; clean starts and ends; robust against repeats and interruptions; every side effect (global state, events, physics, AI) set and fully given back; checked by a per-frame log or a frame-wise test. The rule file `D:\Modding\claude-md-state-changes.md` was not found on disk, so the audit used the rule summary given with the task. Code read only: nothing built, run or changed.
+
+Labels: **read** = seen in the code; **derived** = follows from code that was read; **guessed** = not backed by code or a run.
+
+1. **No Regrab Time: the weapon shows in the hand, then drops.**
+   Transition: locked NPC picks up or draws a weapon -> released. Rule: never a frame in the wrong state; prepare, then show.
+   What happens: the lock does not stop the grab. `RegrabLocks.Update` runs in `ScriptUpdate` and calls `TryRelease` on any hand that already holds something, every frame for the whole lock. So the weapon lands in the hand and drops again, and the AI can repeat the pick-up for 5 s.
+   Evidence: `src/SlamDisarm/RegrabLocks.cs:47-66`, `:95-105` (read); that it is visible for at least one rendered frame depends on whether the grab and the release fall in the same frame before rendering (guessed).
+   Fix: stop the grab where it is decided (for example refuse it in the NPC's equipment/grab path or an `OnGrabEvent` OnStart hook) instead of undoing it afterwards.
+
+2. **One exception lifts every lock.**
+   Transition: any exception in `SlamController.Update` -> `controller.Clear()`. Rule: interrupts must not change visible state that was not asked for.
+   What happens: a single failure (one bad creature reference) lifts every No Regrab lock and drops every slam count, so all disarmed NPCs may re-arm at once, without the player turning anything off.
+   Evidence: `src/SlamDisarm/SlamDisarmScript.cs:52-56` (read).
+   Fix: catch per watch and per lock entry and drop only the failing entry.
+
+3. **The disarm runs on an NPC the same slam just killed.**
+   Transition: last counted slam with Hand Damage > 0. Rule: defined order of effects; no side effects on a wrong-state target.
+   What happens: `Hurt(npc)` runs before `Disarm(...)`, and `Disarm`/`Release` do not check `isKilled` again. If Hand Damage kills, the mod still raises `EventManager.InvokeDisarm` for a dead NPC (the game's disarm rewards, e.g. combat focus, fire for a corpse) and adds a lock entry that `RegrabLocks.Update` drops next frame.
+   Evidence: `src/SlamDisarm/SlamController.cs:129-131`, `:191-196`, `:215-226` (read); the reward effect on a corpse (derived from DEVELOPMENT.md "API check": `SkillCombatFocus.OnDisarm` reacts to any NPC disarm).
+   Fix: after `Hurt`, return when `npc.isKilled`, or disarm first and hurt after.
+
+4. **Hooks are added without a guard against a second enable.**
+   Transition: `ScriptEnable` called again without `ScriptDisable` in between. Rule: listeners set once and fully removed.
+   What happens: `+=` runs every time; a second call would make every despawn/kill/unload handler run twice. Harmless today because the handlers only clear, but it is the pattern Throat Balls guards with a `hooked` flag.
+   Evidence: `src/SlamDisarm/SlamDisarmScript.cs:21-27` (read); whether the game ever calls Enable twice (guessed, not seen).
+   Fix: a `hooked` flag as in ThroatBalls `ThroatBallsScript.Hook`.
+
+What holds up (read): the watch's state is one object with `Start`/`Stop` and gives back exactly the hand-event flag it changed (`SlamWatch.cs:48-118`, `Logic/HandEvents.cs`); collision listeners exist only while a grab counts and are removed on stop, mod off, kill, despawn and level unload; the same-frame double count is held off by Slam Cooldown, which also covers contacts of the dropped weapon in the frame of the disarm (the series keeps `LastCountedTime`, `Logic/SlamRules.cs:103-116`).
+
+### Not verified
+
+- Nothing was built, run, or checked in the game or the harness. All findings come from reading the code.
+- Not checked: whether a re-grab during No Regrab Time is visible in the headset (finding 1) and how often the AI retries; whether `ScriptEnable` can run twice; whether the hand's collision flag is given back correctly when the NPC is knocked down while the watch ends (only the pure rule is unit-tested, `HandEvents`).
+- There is no frame-wise test of the lock: `2-slam.txt` checks that the sword stays out of the hand, not whether it appears in it for a frame. A per-frame `REGRAB` trace in the harness would settle finding 1.
