@@ -46,3 +46,8 @@ Blade & Sorcery (VR) mod built against the game's own `ThunderRoad.dll` (Unity +
 4. Harness steps for a real slam (see `DEVELOPMENT.md`, "Harness") if the headset check leaves questions.
 
 **Deploy (rule, user 2026-11-18 for AchillesBAS, same here): always both installs.** `tools/deploy.sh` (Linux) builds Release, refuses uncommitted `src` changes, copies DLL + manifest into the Linux and the Windows Mods folder and checks the md5. Not while a harness run or the game uses the Linux install.
+
+## Two working copies (since 2026-12-02)
+
+- Linux works in `~/Projects/SlamDisarmBAS` (btrfs), Windows in `D:\Modding\SlamDisarmBAS` (NTFS, the Games drive). They are separate clones; GitHub (`origin`) is the only link between them. Linux no longer builds, runs or commits in the Windows copy: heavy writes through the Linux ntfs3 driver corrupted the drive's MFT (chkdsk 2026-12-02).
+- Start of work on either side: `git pull`. End: commit and `git push`. A branch that the other side should see must be pushed.
