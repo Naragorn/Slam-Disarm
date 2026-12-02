@@ -1,0 +1,1 @@
+Slam Disarm 0.1.1. Copy the SlamDisarm folder into StreamingAssets/Mods, or install with Vortex.

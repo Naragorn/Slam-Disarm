@@ -163,3 +163,10 @@ What holds up (read): the watch's state is one object with `Start`/`Stop` and gi
 - Nothing was built, run, or checked in the game or the harness. All findings come from reading the code.
 - Not checked: whether a re-grab during No Regrab Time is visible in the headset (finding 1) and how often the AI retries; whether `ScriptEnable` can run twice; whether the hand's collision flag is given back correctly when the NPC is knocked down while the watch ends (only the pure rule is unit-tested, `HandEvents`).
 - There is no frame-wise test of the lock: `2-slam.txt` checks that the sword stays out of the hand, not whether it appears in it for a frame. A per-frame `REGRAB` trace in the harness would settle finding 1.
+
+## Nexus release
+
+- Texts: `release/nexus/` (`summary.txt`, `description.bbcode`, `changelog.txt`, `file-description.txt`). The description mirrors `README.md`; change both together.
+- Zip: `tools/package.sh` builds Release and writes `release/out/SlamDisarm-<version>.zip` (one top folder `SlamDisarm/` with DLL + manifest). Refuses uncommitted `src`.
+- Media: `tools/nexus-media.sh` cuts footage into `release/media/` (gitignored): `still` 1920x1080 JPG (the first gallery image is the thumbnail), `header` 1300x372 JPG under 400 KB, `gif` 960 wide 15 fps, `video` 1920x1080 H.264 for YouTube (Nexus takes videos as YouTube links). Sizes from Nexus' upload guide video (2026-04) and the Nexus wiki.
+- Harness films are test evidence, not release media: the "player" is a stand-in body and the slam target is a debug block. Release media come from the headset check.

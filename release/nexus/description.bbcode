@@ -1,0 +1,55 @@
+[size=5][b]Slam Disarm[/b][/size]
+
+Grab an enemy's weapon hand and slam it into a wall, the floor or a crate until they let go of their weapon.
+
+[size=4][b]How it works[/b][/size]
+[list]
+[*]Grab their wrist or forearm while they hold a weapon. Grabbing their weapon itself works too.
+[*]Slam their hand (or the weapon) hard into a wall, the floor or a loose object.
+[*]Each slam makes them cry out and your hand buzzes: the grip is loosening.
+[*]After two slams (you can change this) they drop the weapon.
+[*]For a few seconds after that they cannot pick up or draw a weapon.
+[*]Hitting yourself or another enemy with their hand does not count. Neither does hitting a weapon someone holds.
+[*]Shields stay in their hand unless you allow it.
+[*]It counts as a disarm for the game, so skills that reward disarming reward it too.
+[/list]
+
+[size=4][b]Install[/b][/size]
+Install with Vortex, or copy the [b]SlamDisarm[/b] folder into
+[code]Blade & Sorcery/BladeAndSorcery_Data/StreamingAssets/Mods[/code]
+Works on PCVR. No other mods needed.
+
+[size=4][b]Mod Menu[/b][/size]
+Open the book, go to [b]Mods[/b], pick [b]Slam Disarm[/b]. Changes apply at once.
+
+[list]
+[*][b]Slam Disarm Enabled[/b] (on): turns the mod on or off.
+[*][b]Min Slam Speed[/b] (2.5 m/s, 0.5 to 8): how hard a slam must be.
+[*][b]Slams To Disarm[/b] (2, 1 to 5): slams until they let go.
+[*][b]Slam Window[/b] (3 s, 1 to 10): time for the next slam before the count starts over.
+[*][b]Slam Cooldown[/b] (0.3 s, 0.1 to 1): bumps closer together count as one slam.
+[*][b]Disarm Chance[/b] (100 %, 0 to 100): chance the last slam works. If not, the next one tries again.
+[*][b]Objects Count[/b] (on): loose objects count, not only walls and the floor.
+[*][b]Forearm Grab Counts[/b] (on): holding their forearm works too.
+[*][b]Weapon Grab Counts[/b] (on): holding their weapon works too.
+[*][b]Shields Can Be Slammed[/b] (off): shields can be slammed loose too.
+[*][b]Drop Both Hands[/b] (off): they drop what is in the other hand as well.
+[*][b]No Regrab Time[/b] (5 s, 0 to 30): how long they cannot pick up a weapon again.
+[*][b]Pain Sound[/b] (on): they cry out on each slam.
+[*][b]Haptic Pulse[/b] (on): your hand buzzes on each slam.
+[*][b]Hand Damage[/b] (0, 0 to 20): damage each slam deals.
+[*][b]Debug Logging[/b] (off, in "Debug"): writes every slam and disarm to the game log, for bug reports.
+[/list]
+
+[size=4][b]Works with[/b][/size]
+Other disarm mods should work side by side: whoever makes the enemy let go first wins. Not tested together yet.
+
+[size=4][b]Known limits[/b][/size]
+[list]
+[*]Not played in the headset yet, only in automated test runs. The default slam strength is a first guess.
+[*]Player against NPCs only.
+[*]If slams feel too easy or too hard, change Min Slam Speed.
+[/list]
+
+[size=4][b]Bug reports[/b][/size]
+Turn on Debug Logging, play until it happens, then post the part of the game log with "[SlamDisarm]" lines in the Bugs tab.
