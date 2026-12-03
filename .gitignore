@@ -29,3 +29,4 @@ artifacts/
 release/media/
 release/out/
 release/raw/
+__pycache__/
