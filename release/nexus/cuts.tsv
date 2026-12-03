@@ -1,0 +1,17 @@
+# Cut list for tools/nexus-media.sh batch. Tab-separated: KIND SOURCE START ARG NAME
+# KIND: still (1920x1080 JPG), header (1300x372 JPG), gif, video. START in seconds.
+# ARG: gif/video = duration in s; header = y-shift -1..1 (- = centre); still = -.
+# SOURCE: put the headset recordings in release/raw/ (gitignored). Times below are placeholders: pick them from
+# `tools/nexus-media.sh sheet release/raw/<file>.mp4`.
+# The first gallery image on Nexus is the thumbnail: 01-thumb.
+still	release/raw/wall.mp4	0	-	01-thumb
+header	release/raw/wall.mp4	0	-	header
+still	release/raw/wall.mp4	0	-	02-grab
+still	release/raw/floor.mp4	0	-	03-floor
+still	release/raw/crate.mp4	0	-	04-crate
+still	release/raw/wall.mp4	0	-	05-dropped
+still	release/raw/menu.mp4	0	-	06-mod-menu
+gif	release/raw/wall.mp4	0	4	wall-slam
+gif	release/raw/floor.mp4	0	4	floor-slam
+gif	release/raw/regrab.mp4	0	4	no-regrab
+video	release/raw/showcase.mp4	0	60	showcase
