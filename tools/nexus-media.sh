@@ -14,13 +14,13 @@ OUT="$ROOT/release/media"
 mkdir -p "$OUT"
 FILL="scale=1920:1080:force_original_aspect_ratio=increase:flags=lanczos,crop=1920:1080"
 
-still() { ffmpeg -v error -y -ss "$2" -i "$1" -frames:v 1 -vf "$FILL" -q:v 2 "$OUT/$3.jpg"; echo "$OUT/$3.jpg"; }
+still() { ffmpeg -nostdin -v error -y -ss "$2" -i "$1" -frames:v 1 -vf "$FILL" -q:v 2 "$OUT/$3.jpg"; echo "$OUT/$3.jpg"; }
 
 header() {
   local shift=${4:-0} q=2 file="$OUT/$3.jpg"
   local vf="scale=1300:-2:flags=lanczos,crop=1300:372:0:(ih-372)/2*(1+$shift)"
   while :; do
-    ffmpeg -v error -y -ss "$2" -i "$1" -frames:v 1 -vf "$vf" -q:v "$q" "$file"
+    ffmpeg -nostdin -v error -y -ss "$2" -i "$1" -frames:v 1 -vf "$vf" -q:v "$q" "$file"
     [ "$(stat -c %s "$file")" -le 400000 ] || [ "$q" -ge 15 ] && break
     q=$((q + 1))
   done
@@ -29,14 +29,14 @@ header() {
 
 gif() {
   local vf="fps=12,scale=720:-2:flags=lanczos"
-  ffmpeg -v error -y -ss "$2" -t "$3" -i "$1" \
+  ffmpeg -nostdin -v error -y -ss "$2" -t "$3" -i "$1" \
     -filter_complex "$vf,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4" \
     -loop 0 "$OUT/$4.gif"
   echo "$OUT/$4.gif ($(stat -c %s "$OUT/$4.gif") bytes)"
 }
 
 video() {
-  ffmpeg -v error -y -ss "$2" -t "$3" -i "$1" -vf "$FILL" -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p \
+  ffmpeg -nostdin -v error -y -ss "$2" -t "$3" -i "$1" -vf "$FILL" -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p \
     -c:a aac -b:a 192k -movflags +faststart "$OUT/$4.mp4"
   echo "$OUT/$4.mp4"
 }
@@ -44,7 +44,7 @@ video() {
 sheet() {
   local every=${2:-2} name
   name=$(basename "${1%.*}")
-  ffmpeg -v error -y -i "$1" -vf "fps=1/$every,scale=480:-2,drawtext=text='%{pts\:hms}':x=8:y=8:fontsize=28:fontcolor=white:box=1:boxcolor=black@0.6,tile=4x6" \
+  ffmpeg -nostdin -v error -y -i "$1" -vf "fps=1/$every,scale=480:-2,drawtext=text='%{pts\:hms}':x=8:y=8:fontsize=28:fontcolor=white:box=1:boxcolor=black@0.6,tile=4x6" \
     -fps_mode vfr "$OUT/sheet-$name-%02d.jpg"
   ls "$OUT"/sheet-"$name"-*.jpg
 }
