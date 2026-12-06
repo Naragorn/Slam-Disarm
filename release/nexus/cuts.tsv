@@ -15,3 +15,8 @@ gif	release/raw/wall.mp4	0	4	wall-slam
 gif	release/raw/floor.mp4	0	4	floor-slam
 gif	release/raw/regrab.mp4	0	4	no-regrab
 video	release/raw/showcase.mp4	0	60	showcase
+# Extras from the automated test run (Nadi 2026-12-06: use the harness films too). Caption them on Nexus as
+# "Automated test run". Source: right half (NPC view) of artifacts/harness/20261126-115345/2-slam/slam-slow.mp4
+# (4x slow motion), cut by: ffmpeg -i <that> -vf crop=800:450:1100:40 -an -c:v libx264 -crf 14 release/raw/harness-slam.mp4
+still	release/raw/harness-slam.mp4	20.8	-	07-harness-dropped
+gif	release/raw/harness-slam.mp4	8	6	harness-slam
